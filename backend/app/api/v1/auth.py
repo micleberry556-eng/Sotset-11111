@@ -7,7 +7,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from backend.app.api.deps import get_current_user
 from backend.app.core.database import get_db
-from backend.app.core.security import create_access_token, create_refresh_token, decode_token, hash_password, verify_password
+from backend.app.core.security import create_access_token, create_refresh_token, create_reset_token, decode_token, hash_password, verify_password
 from backend.app.models.user import User
 from backend.app.schemas.user import PasswordReset, TOTPSetup, TOTPVerify, TokenPair, UserCreate, UserLogin, UserPrivate
 
@@ -46,9 +46,7 @@ async def login(body: UserLogin, db: AsyncSession = Depends(get_db)) -> dict:
 @router.post("/refresh", response_model=TokenPair)
 async def refresh_token(refresh: str, db: AsyncSession = Depends(get_db)) -> dict:
     try:
-        payload = decode_token(refresh)
-        if payload.get("type") != "refresh":
-            raise ValueError("Not a refresh token")
+        payload = decode_token(refresh, expected_type="refresh")
         user_id = uuid.UUID(payload["sub"])
     except Exception as exc:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid refresh token") from exc
@@ -84,5 +82,6 @@ async def request_password_reset(body: PasswordReset, db: AsyncSession = Depends
     user = result.scalar_one_or_none()
     if not user:
         return {"message": "If the email exists, a reset link has been sent"}
-    token = create_access_token(str(user.id), extra={"type": "reset"})
-    return {"message": "If the email exists, a reset link has been sent", "debug_token": token}
+    # TODO: send the reset link via email (SMTP) instead of discarding it
+    _token = create_reset_token(str(user.id))  # noqa: F841
+    return {"message": "If the email exists, a reset link has been sent"}

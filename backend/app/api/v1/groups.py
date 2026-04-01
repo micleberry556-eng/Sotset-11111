@@ -8,7 +8,7 @@ from backend.app.api.deps import get_current_user
 from backend.app.core.database import get_db
 from backend.app.models.group import Group, GroupMember, GroupRole, GroupType
 from backend.app.models.user import User
-from backend.app.schemas.group import GroupCreate, GroupMemberOut, GroupOut, GroupUpdate
+from backend.app.schemas.group import GroupCreate, GroupMemberOut, GroupOut
 
 router = APIRouter()
 

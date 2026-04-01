@@ -9,7 +9,7 @@ from backend.app.core.database import get_db
 from backend.app.models.post import Comment, Like, Post, PostVisibility, SavedPost
 from backend.app.models.friend import Friendship, FriendStatus
 from backend.app.models.user import User
-from backend.app.schemas.post import CommentCreate, CommentOut, PaginatedPosts, PostCreate, PostOut, PostUpdate
+from backend.app.schemas.post import CommentCreate, CommentOut, PaginatedPosts, PostCreate, PostOut
 
 router = APIRouter()
 

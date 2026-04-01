@@ -20,14 +20,12 @@ def verify_password(plain: str, hashed: str) -> bool:
     return pwd_context.verify(plain, hashed)
 
 
-def create_access_token(subject: str, extra: dict | None = None) -> str:
+def create_access_token(subject: str) -> str:
     """Create a short-lived JWT access token."""
     expire = datetime.now(timezone.utc) + timedelta(
         minutes=settings.jwt_access_token_expire_minutes
     )
-    payload = {"sub": subject, "exp": expire, "type": "access"}
-    if extra:
-        payload.update(extra)
+    payload: dict[str, object] = {"sub": subject, "exp": expire, "type": "access"}
     return jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
 
 
@@ -36,10 +34,22 @@ def create_refresh_token(subject: str) -> str:
     expire = datetime.now(timezone.utc) + timedelta(
         days=settings.jwt_refresh_token_expire_days
     )
-    payload = {"sub": subject, "exp": expire, "type": "refresh"}
+    payload: dict[str, object] = {"sub": subject, "exp": expire, "type": "refresh"}
     return jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
 
 
-def decode_token(token: str) -> dict:
-    """Decode and validate a JWT token."""
-    return jwt.decode(token, settings.jwt_secret, algorithms=[settings.jwt_algorithm])
+def create_reset_token(subject: str) -> str:
+    """Create a short-lived password-reset token (15 minutes)."""
+    expire = datetime.now(timezone.utc) + timedelta(minutes=15)
+    payload: dict[str, object] = {"sub": subject, "exp": expire, "type": "reset"}
+    return jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
+
+
+def decode_token(token: str, expected_type: str | None = None) -> dict:
+    """Decode and validate a JWT token, optionally checking its type."""
+    payload: dict = jwt.decode(
+        token, settings.jwt_secret, algorithms=[settings.jwt_algorithm]
+    )
+    if expected_type and payload.get("type") != expected_type:
+        raise ValueError(f"Expected token type '{expected_type}', got '{payload.get('type')}'")
+    return payload

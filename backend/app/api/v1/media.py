@@ -1,5 +1,5 @@
 """Media upload and retrieval endpoints."""
-import os, uuid
+import uuid
 from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, status
 from sqlalchemy import select
@@ -17,9 +17,12 @@ ALLOWED_VIDEO_TYPES = {"video/mp4", "video/webm", "video/quicktime"}
 ALLOWED_AUDIO_TYPES = {"audio/mpeg", "audio/ogg", "audio/wav"}
 
 def _detect_media_type(mime: str) -> MediaType:
-    if mime in ALLOWED_IMAGE_TYPES: return MediaType.IMAGE
-    if mime in ALLOWED_VIDEO_TYPES: return MediaType.VIDEO
-    if mime in ALLOWED_AUDIO_TYPES: return MediaType.AUDIO
+    if mime in ALLOWED_IMAGE_TYPES:
+        return MediaType.IMAGE
+    if mime in ALLOWED_VIDEO_TYPES:
+        return MediaType.VIDEO
+    if mime in ALLOWED_AUDIO_TYPES:
+        return MediaType.AUDIO
     return MediaType.DOCUMENT
 
 @router.post("/upload", response_model=MediaOut, status_code=status.HTTP_201_CREATED)
